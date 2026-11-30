@@ -424,12 +424,22 @@ ip-cidr, 69.46.75.0/24, Talkatone, no-resolve
 
 ### 策略组
 
+组里把订阅中所有 `Home-*` / 家宽节点都列出来，方便手动切换：
+
 ```
-static=Talkatone, Home-US, Home-JP
+static=Talkatone, Home-US, Home-JP, Home-KR, Home-US-CF, Home-JP-CF, Home-KR-CF, Home-JP-SG, Home-KR-SG, Home-JP-SG-CF, Home-KR-SG-CF, server-tag-regex=(?i)(home|家宽)
 ```
 
-`Home-US` 必须是**住宅**出口。机场节点里带 `-CF` 后缀的是 Cloudflare 隧道，
-出口 IP 归属 Cloudflare，Talkatone 一查就判代理；`jdzs-VLESS-CF` 同理。
+三点要注意：
+
+1. **Talkatone 只支持美国**。整组里真正能用的是 `Home-US`（阿拉斯加 GCI 家宽，直连）
+   和 `Home-US-CF`；`Home-JP` / `Home-KR` / `Home-*-SG` 都是日本、韩国、新加坡住宅，
+   Talkatone 一律报「不支持你所在的地区」。它们列在组里是给「家宽出口」这类别的场景复用，
+   选错了就会以为规则没生效。
+2. **`-CF` 后缀 = Cloudflare 隧道**，出口 IP 归属 Cloudflare，Talkatone 一查就判代理；
+   而且 CF 隧道对 UDP 支持差，通话媒体流会掉。所以所有 `-CF` 都排在无后缀的后面。
+3. `server-tag-regex=(?i)(home|家宽)` 是兜底：以后订阅新增 `Home-IN` 之类的节点会自动进组，
+   不用回来改配置。QX 会把它和显式列表合并去重。
 
 ### 去广告（可选）
 
