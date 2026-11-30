@@ -432,12 +432,18 @@ static=Talkatone, Home-US, Home-JP, Home-KR, Home-US-CF, Home-JP-CF, Home-KR-CF,
 
 三点要注意：
 
-1. **Talkatone 只支持美国**。整组里真正能用的是 `Home-US`（阿拉斯加 GCI 家宽，直连）
-   和 `Home-US-CF`；`Home-JP` / `Home-KR` / `Home-*-SG` 都是日本、韩国、新加坡住宅，
-   Talkatone 一律报「不支持你所在的地区」。它们列在组里是给「家宽出口」这类别的场景复用，
-   选错了就会以为规则没生效。
-2. **`-CF` 后缀 = Cloudflare 隧道**，出口 IP 归属 Cloudflare，Talkatone 一查就判代理；
-   而且 CF 隧道对 UDP 支持差，通话媒体流会掉。所以所有 `-CF` 都排在无后缀的后面。
+1. **Talkatone 只支持美国**。整组里地区合规的是 `Home-US` 和 `Home-US-CF`
+   —— 两者**出口都是阿拉斯加 GCI 家宽的同一个 IP 段**，`-CF` 只是入口换成了
+   Cloudflare 优选 IP 做加速，出口没变，所以地区判定一样能过。
+   `Home-JP` / `Home-KR` / `Home-*-SG` 是日本、韩国、新加坡住宅，Talkatone 一律报
+   「不支持你所在的地区」。它们列在组里是给「家宽出口」这类别的场景复用，选错了
+   就会以为规则没生效。
+2. **`-CF` 的差别在 UDP，不在地区**。Cloudflare CDN 中转（VLESS+WS+TLS 那一类）
+   只转发 TCP，Talkatone 通话的 RTP 是 UDP，过不去 —— 表现是「能登录、能响铃、
+   一接通没声音」。收短信、注册、拉联系人这些纯 TCP 操作反而比直连更快更稳
+   （国内到 CF 边缘通常比到阿拉斯加近）。所以：
+   - **只收短信/注册** → 选 `Home-US-CF`，更快；
+   - **要打电话** → 选 `Home-US`，直连才有 UDP。
 3. `server-tag-regex=(?i)(home|家宽)` 是兜底：以后订阅新增 `Home-IN` 之类的节点会自动进组，
    不用回来改配置。QX 会把它和显式列表合并去重。
 
