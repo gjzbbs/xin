@@ -381,3 +381,75 @@ server=223.5.5.5
 要保留国内服务走 IPv6 又不让境外服务走 IPv6，QX 做不到按域名区分，
 只能在 `[filter_local]` 用 `ip6-cidr, ::/0, direct` 让 IPv6 全直连 ——
 那样境外站点仍会从家宽 IPv6 出去，问题更严重。所以就是 `no-ipv6`。
+
+## 十四、Talkatone（美国 VoIP）分流
+
+Talkatone 是美国的免费电话/短信 App，**只认美国 IP**，而且会拒绝机房 IP ——
+所以它不能走机场的普通美国节点（多半是 Vultr/AWS/CF），要走**住宅出口**。
+本项目自己的节点里只有 `Home-US`（阿拉斯加 GCI 家宽）符合，实测 Gemini 同款出口可用。
+
+### 域名清单从哪来
+
+原始来源是一个 Surge 模块（<https://gist.github.com/354770288/cec09308dc77df9ad8f4723cf5126710>），
+里面分了「走代理」「走直连」「去广告」三组。**不能照抄**，原因有两条：
+
+1. 作者是美国本地用户，他标 `DIRECT` 的 `talkatone.com` 和那 5 个 `IP-CIDR`
+   是 Talkatone 自有服务器网段（VoIP 信令 + 语音留言）。在中国直连这些 IP 根本不通，
+   必须改成走代理。
+2. 他标 `DIRECT` 的 `ip-api.com` 是 Talkatone 用来**查你 IP 归属**的接口。
+   走直连等于把中国 IP 直接报给服务端，注册必然被拒。
+
+### 实际规则（放 `[filter_local]`，本地规则优先于全部远程资源）
+
+```
+host-suffix, tktn.at, Talkatone
+host-suffix, tktn.be, Talkatone
+host-suffix, talkatone.com, Talkatone
+host-suffix, tenor.com, Talkatone
+host-suffix, ip-api.com, Talkatone
+host-suffix, kochava.com, Talkatone
+ip-cidr, 205.164.56.0/24, Talkatone, no-resolve
+ip-cidr, 216.172.154.0/24, Talkatone, no-resolve
+ip-cidr, 50.117.27.0/24, Talkatone, no-resolve
+ip-cidr, 63.251.124.0/24, Talkatone, no-resolve
+ip-cidr, 69.46.75.0/24, Talkatone, no-resolve
+```
+
+- `tktn.at` / `tktn.be` 是核心 API（注册、登录、拨号）。原模块注释提到
+  「登录失败时把 `tktn.at` 改成 DIRECT 再试」——那是给美国本地用户的建议，
+  中国这边改直连只会更不通。
+- `talkatone.com` 用 `host-suffix` 一次覆盖官网、`vm.talkatone.com`（语音留言）等全部子域。
+- `tenor.com` 是它贴图用的 GIF 服务（Google 的），走美国没副作用。
+- 5 个 `IP-CIDR` 是 Talkatone 自有的媒体/信令网段，`no-resolve` 表示不做域名反解。
+
+### 策略组
+
+```
+static=Talkatone, Home-US, Home-JP
+```
+
+`Home-US` 必须是**住宅**出口。机场节点里带 `-CF` 后缀的是 Cloudflare 隧道，
+出口 IP 归属 Cloudflare，Talkatone 一查就判代理；`jdzs-VLESS-CF` 同理。
+
+### 去广告（可选）
+
+`qx/QX-talkatone-ad.list`，60 条 `host-suffix, …, reject`。这是**全局**规则，
+加进 `[filter_remote]` 后对所有 App 生效：
+
+```
+https://raw.githubusercontent.com/gjzbbs/xin/main/qx/QX-talkatone-ad.list, tag=talkatone去广告, update-interval=86400, opt-parser=false, enabled=true
+```
+
+刻意**没有**收录 `firebaseinstallations.googleapis.com`、
+`firebaselogging-pa.googleapis.com`、`firebaseremoteconfig.googleapis.com`、
+`firebase-settings.crashlytics.com` 这四条 ——
+Talkatone 用 Firebase 做推送注册与远程配置，拦掉会让推送失效、拉不到配置默认值。
+
+### 验证
+
+1. QX「策略」页 → `Talkatone` 组存在且选中 `Home-US`；
+2. Safari 开 <https://ipinfo.io/json>，`"country":"US"` 且 `"org"` 是家宽 ISP（如 `GENERAL COMMUNICATION`）；
+3. 打开 Talkatone，能收验证码/能拨号 = 通。
+
+注意 QX 对 UDP 的转发依赖代理协议：vless/VLESS-WS 走 TCP 没问题，
+但通话的 RTP 是 UDP，hysteria2 原生支持 UDP，所以 `Home-US` 若是 HY2 通道效果最好。
