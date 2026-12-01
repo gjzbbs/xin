@@ -1,49 +1,57 @@
-# 自维护「📞 Talkatone」分流清单  v3（2026-12-01 补端口级规则）
+# Talkatone（美国 VoIP，im.talkme.talkmeim / talkmeim）
+# 依据 2026-12-01 11:43 Quantumult X 实抓 HAR（303 条）逐条核对，v4
 #
-# Talkatone 是纯 VoIP 客户端：登录走 HTTPS，之后**全部流量走 XMPP 长连接**，
-# 语音走 STUN/TURN。XMPP 是「裸 IP + 5222 端口」，没有域名 ——
-# 只写 DOMAIN 规则永远抓不到它，这就是「规则里找不到 talkatone 流量」的根因。
+# 【机制】登录/注册走 https://d.tktn.be/（POST，返回 OK）+ a1.tktn.be:8443 事件上报；
+#   登录之后的信令是 XMPP 长连接 = 裸 IP + 5222/5223，**没有域名**，只能靠 DST-PORT 抓；
+#   语音媒体是 STUN/TURN 3478/5349 + 裸 IP 随机端口 UDP。
+#   以上四类必须与登录同出口，否则：注册卡住 / 收到短信但打不开 / 通话秒断或单通。
 #
-# v3 新增（关键）：
-#   DST-PORT,5222 / 5223  → XMPP 明文/加密长连接（社区确认必须与登录同出口，
-#                            否则表现为「登录成功但一直转圈/收不到短信/通话秒断」）
-#   DST-PORT,3478 / 5349  → STUN / TURN（语音媒体打洞，跨出口会静音或秒断）
-#   crashlytics / kochava / cohere / ip-api / agkn / mobilefuse / inmobi
-#                         → 登录风控与设备指纹上报，跨出口会被判异常设备
-#
-# 端口规则的代价：全设备 5222/5223/3478 都会走 📞 Talkatone 组。
-# 这几个端口除 XMPP/STUN 外几乎没有别的用途，可以接受。
-#
-# 出口由组内选择决定：🇺🇸 Home-US-CF（实测 486ms）→ 🇺🇸 Home-US → US-Fixed/US-Balancer
-#                    → 🏠 家宽节点 → 🇺🇲 美国节点 → 🚀 节点选择
+# 【2026-12-01 实测】HAR 里 checkip.amazonaws.com 返回 112.120.49.34 = 香港 HKT，
+#   证明手机整个 HTTP 层的出口是香港，Talkatone 组根本没被命中 → 这是"连不上"的直接原因。
 
-# ---- 主域与官方短域 ----
+# ── A. 核心：登录 / 注册 / 会话 / 追踪（必须同出口）──
 DOMAIN-SUFFIX,talkatone.com
 DOMAIN-KEYWORD,talkatone
 DOMAIN-SUFFIX,tktn.at
 DOMAIN-SUFFIX,tktn.be
-
-# ---- 语音留言 / 贴图 ----
 DOMAIN-SUFFIX,vm.talkatone.com
-DOMAIN-SUFFIX,tenor.com
+DOMAIN,checkip.amazonaws.com
+DOMAIN-SUFFIX,app-analytics-services.com
 
-# ---- 登录风控 / 设备指纹 / 归因上报（跨出口会判异常设备）----
+# ── B. 设备指纹 / 反作弊上报（跨出口 = 判异常设备，必须同出口）──
 DOMAIN-SUFFIX,crashlytics.com
 DOMAIN-SUFFIX,kochava.com
 DOMAIN-SUFFIX,cohere.com
 DOMAIN-SUFFIX,ip-api.com
 DOMAIN-SUFFIX,agkn.com
+DOMAIN-SUFFIX,appiersig.com
+DOMAIN-SUFFIX,appier.net
+DOMAIN-SUFFIX,adsappier.com
+DOMAIN-SUFFIX,lazybumblebee.com
+
+# ── C. 广告 SDK：HAR 里占 300/303 条，Talkatone 靠它们发免费短信 ──
+#    走同一出口才拿得到美国区广告，否则广告拉不到 → 领不到免费额度
 DOMAIN-SUFFIX,mobilefuse.com
 DOMAIN-SUFFIX,inmobi.com
+DOMAIN-SUFFIX,verve.net
+DOMAIN-SUFFIX,vervegroupinc.net
+DOMAIN-SUFFIX,bidmachine.io
+DOMAIN-SUFFIX,liftoff.io
+DOMAIN-SUFFIX,liftoff-creatives.io
+DOMAIN-SUFFIX,everestop.io
+DOMAIN-SUFFIX,aarki.net
+DOMAIN-SUFFIX,sng.link
+DOMAIN-SUFFIX,app-ads-services.com
+DOMAIN-SUFFIX,tenor.com
 
-# ---- 语音信令与媒体服务器网段（社区实测，必须同出口否则通话秒断）----
+# ── D. 语音 / 信令网段（社区坐标，2025 年数据，2026 实测多已 filtered，保守保留）──
 IP-CIDR,205.164.56.0/24,no-resolve
 IP-CIDR,216.172.154.0/24,no-resolve
 IP-CIDR,50.117.27.0/24,no-resolve
 IP-CIDR,63.251.124.0/24,no-resolve
 IP-CIDR,69.46.75.0/24,no-resolve
 
-# ---- 端口级：XMPP 长连接 + STUN/TURN（域名规则抓不到的部分）----
+# ── E. 端口级：唯一能抓到 XMPP / TURN 的方式（无域名）──
 DST-PORT,5222
 DST-PORT,5223
 DST-PORT,3478
