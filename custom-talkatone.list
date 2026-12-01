@@ -1,0 +1,22 @@
+# 自维护「📞 Talkatone」分流清单
+#
+# Talkatone 是美国 VoIP 短信/网络电话 App，注册与收发短信都强绑定「美国本土 IP」。
+# 机房/数据中心 IP 会被它判风控（注册秒拒、短信收不到、通话直接断），
+# 所以本清单走「📞 Talkatone」策略组，该组只从家宽节点里挑美国的那两个：
+#   🇺🇸 Home-US      （默认）
+#   🇺🇸 Home-US-CF
+# 不要把它指到 🇺🇲 美国节点——那是机房 IP，必然风控。
+#
+# 一行一条，格式：
+#   DOMAIN-SUFFIX,talkatone.com   含所有子域（api / cdn / client / www 都覆盖）
+#   DOMAIN-KEYWORD,talkatone      含关键字的域名（兜底，防止出现非 .com 的官方域）
+#
+# 实测存在的子域（2026-12-01，223.5.5.5 解析）：
+#   talkatone.com        45.60.31.38
+#   api.talkatone.com    108.160.170.52
+#   cdn.talkatone.com    162.125.17.131
+#   client.talkatone.com 168.143.162.42
+#   www.talkatone.com    45.60.37.38
+
+DOMAIN-SUFFIX,talkatone.com
+DOMAIN-KEYWORD,talkatone
