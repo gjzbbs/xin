@@ -1,0 +1,61 @@
+# Quantumult X 远程分流资源 —— Talkatone（美国 VoIP）
+# 依据 2026-12-01 11:43 Quantumult X 1.8.1 实抓 HAR（303 条）生成
+# 用法（QX 本地配置）：
+#   [filter_remote]
+#   https://gh-proxy.com/https://raw.githubusercontent.com/gjzbbs/xin/main/QuantumultX_Talkatone.list, tag=Talkatone, force-policy=📞 Talkatone, enabled=true
+#   ⚠️ final / geoip 不能写进本文件，必须留在本地 [filter_local]
+#
+# 【为什么这些条目】
+# 1) 登录注册：POST https://d.tktn.be/（x-www-form-urlencoded，返回 base64 "OK"）
+# 2) 事件上报：a1.tktn.be:8443 /app-event-tracker/log2/
+# 3) 登录后信令 = XMPP 长连接，裸 IP + 5222/5223，**无域名** → 必须用 dst-port 或 ip-cidr
+# 4) 语音媒体 = STUN/TURN 3478/5349 + 裸 IP 随机 UDP
+# 5) 出口自检：checkip.amazonaws.com —— 抓包里它回 112.120.49.34(香港 HKT)，
+#    证明当时整条链走的是香港出口，Talkatone 因此拒绝服务。必须与登录同出口。
+
+host-suffix, talkatone.com
+host-keyword, talkatone
+host-suffix, tktn.at
+host-suffix, tktn.be
+host, vm.talkatone.com
+host, checkip.amazonaws.com
+host-suffix, app-analytics-services.com
+
+# 设备指纹 / 反作弊上报（跨出口 = 判为异常设备）
+host-suffix, crashlytics.com
+host-suffix, kochava.com
+host-suffix, cohere.com
+host-suffix, ip-api.com
+host-suffix, agkn.com
+host-suffix, appiersig.com
+host-suffix, appier.net
+host-suffix, adsappier.com
+host-suffix, lazybumblebee.com
+
+# 广告 SDK（HAR 中占 300/303 条）：Talkatone 靠看广告换免费短信额度，
+# 必须与主流量同出口才能拿到美国区广告，不能 REJECT
+host-suffix, mobilefuse.com
+host-suffix, inmobi.com
+host-suffix, verve.net
+host-suffix, vervegroupinc.net
+host-suffix, bidmachine.io
+host-suffix, liftoff.io
+host-suffix, liftoff-creatives.io
+host-suffix, everestop.io
+host-suffix, aarki.net
+host-suffix, sng.link
+host-suffix, app-ads-services.com
+host-suffix, tenor.com
+
+# 语音/信令网段（社区坐标，2026 实测多为 filtered，保守保留）
+ip-cidr, 205.164.56.0/24, no-resolve
+ip-cidr, 216.172.154.0/24, no-resolve
+ip-cidr, 50.117.27.0/24, no-resolve
+ip-cidr, 63.251.124.0/24, no-resolve
+ip-cidr, 69.46.75.0/24, no-resolve
+
+# 端口级（唯一能抓住无域名 XMPP / TURN 的手段）
+dst-port, 5222
+dst-port, 5223
+dst-port, 3478
+dst-port, 5349
