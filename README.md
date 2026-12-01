@@ -322,3 +322,30 @@ QX 直接引用这两段即可（`[policy]` 33 行 + `[filter_remote]` 25 行）
 
 **注意**：QX 的 `[filter_local]` 优先于所有远程规则集，所以 `GEOIP,CN` 与 `FINAL`
 放在最后一个远程文件 `qx/filter/25-final.list` 里，不要写进本地段。
+
+---
+
+## 十、Talkatone（只在美国家宽可用）
+
+Talkatone 只认**美国 IP**，所以不能直接挂 `🏠 家宽节点`——该组的默认落点是
+`🇸🇬 Home-JP-SG-CF`，不是美国。为它单开一组：
+
+```ini
+custom_proxy_group=📞 Talkatone`select`(Home-US)`[]🏠 家宽节点`[]🚀 节点选择
+```
+
+- 正则 `(Home-US)` 只匹配 `🇺🇸 Home-US` 与 `🇺🇸 Home-US-CF`，默认第一项就是 `🇺🇸 Home-US`；
+- 后面两个 `[]` 是**防组空引用**：家宽池换线后若暂时没有美国家宽，组不会变空导致
+  内核 YAML 校验失败，可以手动改选 `🏠 家宽节点` 或 `🚀 节点选择` 兜底；
+- 规则文件 `custom-talkatone.list`：`DOMAIN-SUFFIX,talkatone.com` + `DOMAIN-KEYWORD,talkatone`；
+  在 ini 里排在 `custom-saver.list` 之后、`ACL4SSR_Online_Mini_ProxyLite` 之前，
+  避免被 `🚀 节点选择` 抢先命中（ruleset 顺序决定胜负）。
+
+改完照旧 `hotupdate`，验收两条：
+
+```bash
+grep -n 'Talkatone' /tmp/ShellCrash/config.yaml
+curl -s 127.0.0.1:9999/proxies/%F0%9F%93%9E%20Talkatone   # now 应为 🇺🇸 Home-US
+```
+
+> 2026-12-01 实测：groups=34、rules=14343、组内 4 个候选、`now=🇺🇸 Home-US`、alive=true。
