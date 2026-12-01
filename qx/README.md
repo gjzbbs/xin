@@ -388,39 +388,66 @@ Talkatone 是美国的免费电话/短信 App，**只认美国 IP**，而且会�
 所以它不能走机场的普通美国节点（多半是 Vultr/AWS/CF），要走**住宅出口**。
 本项目自己的节点里只有 `Home-US`（阿拉斯加 GCI 家宽）符合，实测 Gemini 同款出口可用。
 
-### 域名清单从哪来
+### 规则从哪来（以 HAR 实抓为准）
 
-原始来源是一个 Surge 模块（<https://gist.github.com/354770288/cec09308dc77df9ad8f4723cf5126710>），
-里面分了「走代理」「走直连」「去广告」三组。**不能照抄**，原因有两条：
+早期版本是从一个 Surge 模块（<https://gist.github.com/354770288/cec09308dc77df9ad8f4723cf5126710>）
+抄的域名清单，**不完整**，而且漏掉了 Talkatone 最关键的两类流量：
 
-1. 作者是美国本地用户，他标 `DIRECT` 的 `talkatone.com` 和那 5 个 `IP-CIDR`
-   是 Talkatone 自有服务器网段（VoIP 信令 + 语音留言）。在中国直连这些 IP 根本不通，
-   必须改成走代理。
-2. 他标 `DIRECT` 的 `ip-api.com` 是 Talkatone 用来**查你 IP 归属**的接口。
-   走直连等于把中国 IP 直接报给服务端，注册必然被拒。
+1. **登录之后的信令是 XMPP 长连接，裸 IP + 5222/5223，没有域名** —— 域名规则一条都抓不到，只能靠 `dst-port`。
+2. **语音媒体是 STUN/TURN 3478/5349 + 裸 IP 随机端口 UDP** —— 同理。
 
-### 实际规则（放 `[filter_local]`，本地规则优先于全部远程资源）
+2026-12-01 用 QX 1.8.1 实抓 HAR（303 条请求）重新核了一遍，规则在**仓库根目录**：
+
+- `QuantumultX_Talkatone.list`（QX 语法）
+- `custom-talkatone.list`（Clash 语法，给 ShellCrash 用）
+
+两份内容一致，只是类型名不同。
+
+### 用法
+
+`[filter_remote]` 加一行：
 
 ```
-host-suffix, tktn.at, Talkatone
-host-suffix, tktn.be, Talkatone
-host-suffix, talkatone.com, Talkatone
-host-suffix, tenor.com, Talkatone
-host-suffix, ip-api.com, Talkatone
-host-suffix, kochava.com, Talkatone
-ip-cidr, 205.164.56.0/24, Talkatone, no-resolve
-ip-cidr, 216.172.154.0/24, Talkatone, no-resolve
-ip-cidr, 50.117.27.0/24, Talkatone, no-resolve
-ip-cidr, 63.251.124.0/24, Talkatone, no-resolve
-ip-cidr, 69.46.75.0/24, Talkatone, no-resolve
+https://raw.githubusercontent.com/gjzbbs/xin/main/QuantumultX_Talkatone.list, tag=Talkatone, force-policy=Talkatone, update-interval=86400, opt-parser=false, enabled=true
 ```
 
-- `tktn.at` / `tktn.be` 是核心 API（注册、登录、拨号）。原模块注释提到
-  「登录失败时把 `tktn.at` 改成 DIRECT 再试」——那是给美国本地用户的建议，
-  中国这边改直连只会更不通。
-- `talkatone.com` 用 `host-suffix` 一次覆盖官网、`vm.talkatone.com`（语音留言）等全部子域。
-- `tenor.com` 是它贴图用的 GIF 服务（Google 的），走美国没副作用。
-- 5 个 `IP-CIDR` 是 Talkatone 自有的媒体/信令网段，`no-resolve` 表示不做域名反解。
+国内取不到 raw 时在前面套镜像：`https://gh-proxy.com/` + 上面那串。
+
+**`force-policy` 必须与 `[policy]` 里的组名逐字符一致**（含空格和 emoji）。对不上时
+QX 静默丢弃全部规则，Talkatone 就落到兜底组、用错出口 —— 这是「规则写了却不生效」
+最常见的原因。文件里每条规则只有两段（`host-suffix, talkatone.com`），策略由
+`force-policy` 统一注入，所以换组不用改文件。
+
+### 为什么广告域名不能 reject
+
+HAR 里 303 条请求中有 **300 条是广告 SDK**。Talkatone 的商业模式是看广告换免费短信/通话额度，
+把广告域名 reject 掉 → 广告拉不到 → 领不到额度 → App 基本没法用。
+
+所以 `mobilefuse.com`、`inmobi.com`、`verve.net`、`liftoff.io`、`aarki.net` 这些
+在规则里是**走 Talkatone 组**，不是 reject。而且必须与登录同一条美国出口，
+否则拿到的是其他地区的广告库存，同样不计额度。
+
+### 出口自检
+
+规则里有一条 `host, checkip.amazonaws.com` —— Talkatone 用它查当前出口 IP。
+
+2026-12-01 抓包时它返回 `112.120.49.34`（香港 HKT），说明手机整个 HTTP 层走的是
+香港出口、Talkatone 组根本没命中，这是当时「连不上」的直接原因。
+
+自查：Safari 开 `https://checkip.amazonaws.com`，看返回的 IP 归属。要美国住宅 ISP，
+不能是香港/台湾（两地都不在 Talkatone 支持列表），也不能是机房段。
+
+### 端口级规则的作用域
+
+`dst-port, 5222` / `5223` / `3478` / `5349` 是**全局**端口匹配 —— 任何 App 连这几个
+端口都会走 Talkatone 组。
+
+- 5222/5223 是 XMPP，除了 Talkatone 基本没别的应用用，副作用很小。
+- 3478/5349 是 STUN/TURN，微信语音、Zoom 这类 WebRTC 也会用。开着它们，这些应用的
+  通话媒体流会被导到美国住宅出口，可能变慢。
+
+发现别的 App 通话质量下降，就把这两条注释掉；代价是 Talkatone 语音可能不通
+（收短信不受影响）。
 
 ### 策略组
 
@@ -447,25 +474,15 @@ static=Talkatone, Home-US, Home-JP, Home-KR, Home-US-CF, Home-JP-CF, Home-KR-CF,
 3. `server-tag-regex=(?i)(home|家宽)` 是兜底：以后订阅新增 `Home-IN` 之类的节点会自动进组，
    不用回来改配置。QX 会把它和显式列表合并去重。
 
-### 去广告（可选）
-
-`qx/QX-talkatone-ad.list`，60 条 `host-suffix, …, reject`。这是**全局**规则，
-加进 `[filter_remote]` 后对所有 App 生效：
-
-```
-https://raw.githubusercontent.com/gjzbbs/xin/main/qx/QX-talkatone-ad.list, tag=talkatone去广告, update-interval=86400, opt-parser=false, enabled=true
-```
-
-刻意**没有**收录 `firebaseinstallations.googleapis.com`、
-`firebaselogging-pa.googleapis.com`、`firebaseremoteconfig.googleapis.com`、
-`firebase-settings.crashlytics.com` 这四条 ——
-Talkatone 用 Firebase 做推送注册与远程配置，拦掉会让推送失效、拉不到配置默认值。
-
 ### 验证
 
-1. QX「策略」页 → `Talkatone` 组存在且选中 `Home-US`；
-2. Safari 开 <https://ipinfo.io/json>，`"country":"US"` 且 `"org"` 是家宽 ISP（如 `GENERAL COMMUNICATION`）；
-3. 打开 Talkatone，能收验证码/能拨号 = 通。
+1. QX「策略」页 → `Talkatone` 组存在，且选中的是 `Home-US`；
+2. Safari 开 <https://checkip.amazonaws.com>，返回的 IP 要归属美国住宅 ISP；
+   再开 <https://ipinfo.io/json> 交叉确认 `"country":"US"`、`"org"` 是家宽运营商
+   （如 `GENERAL COMMUNICATION`）。看到 HK/TW 就是组没命中，回去查 `force-policy` 拼写；
+3. 打开 Talkatone，能收验证码 / 能拨号 = 通。
 
-注意 QX 对 UDP 的转发依赖代理协议：vless/VLESS-WS 走 TCP 没问题，
-但通话的 RTP 是 UDP，hysteria2 原生支持 UDP，所以 `Home-US` 若是 HY2 通道效果最好。
+UDP 的转发取决于代理协议：`Home-US` 是 `vless + tcp + reality + xtls-rprx-vision`，
+Xray 自带 XUDP 封装，通话的 RTP 能过；`Home-US-CF` 是 `vless + ws + tls` 走 CF CDN，
+CDN 只转发 TCP，RTP 过不去 —— 表现是能响铃、一接通没声音。所以打电话必须选无后缀的
+`Home-US`。

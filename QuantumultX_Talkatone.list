@@ -2,7 +2,9 @@
 # 依据 2026-12-01 11:43 Quantumult X 1.8.1 实抓 HAR（303 条）生成
 # 用法（QX 本地配置）：
 #   [filter_remote]
-#   https://gh-proxy.com/https://raw.githubusercontent.com/gjzbbs/xin/main/QuantumultX_Talkatone.list, tag=Talkatone, force-policy=📞 Talkatone, enabled=true
+#   https://gh-proxy.com/https://raw.githubusercontent.com/gjzbbs/xin/main/QuantumultX_Talkatone.list, tag=Talkatone, force-policy=Talkatone, enabled=true
+#   ⚠️ force-policy 的值必须与你自己 [policy] 里那个组名逐字符一致（含空格与 emoji），
+#      对不上时 QX 会静默丢弃全部规则，Talkatone 于是落到兜底组、用错出口。
 #   ⚠️ final / geoip 不能写进本文件，必须留在本地 [filter_local]
 #
 # 【为什么这些条目】
