@@ -1,22 +1,36 @@
-# 自维护「📞 Talkatone」分流清单
+# 自维护「📞 Talkatone」分流清单  v2（2026-12-01 重写）
 #
-# Talkatone 是美国 VoIP 短信/网络电话 App，注册与收发短信都强绑定「美国本土 IP」。
-# 机房/数据中心 IP 会被它判风控（注册秒拒、短信收不到、通话直接断），
-# 所以本清单走「📞 Talkatone」策略组，该组只从家宽节点里挑美国的那两个：
-#   🇺🇸 Home-US      （默认）
-#   🇺🇸 Home-US-CF
-# 不要把它指到 🇺🇲 美国节点——那是机房 IP，必然风控。
+# 目的：Talkatone 是美国 VoIP 短信/网络电话 App，登录、收发短信、语音信令
+# 全部强绑定「美国本土 IP」。机房/数据中心 IP（尤其新加坡、香港）会被它判风控，
+# 表现为：App 首页转圈、登录失败、收不到验证码、通话秒断 —— 也就是「连不上」。
 #
-# 一行一条，格式：
-#   DOMAIN-SUFFIX,talkatone.com   含所有子域（api / cdn / client / www 都覆盖）
-#   DOMAIN-KEYWORD,talkatone      含关键字的域名（兜底，防止出现非 .com 的官方域）
+# 2026-12-01 故障复盘：
+#   原清单只写 talkatone.com + keyword，遗漏 tktn.at / tktn.be / vm.talkatone.com /
+#   tenor.com 与语音服务器的 IP 段；且「📞 Talkatone」组默认落到已失效的
+#   「🇺🇸 Home-US」节点（VLESS reality 43.153.90.20:2087 握手失败），
+#   组又被手动切到「🏠 家宽节点」→ 实际出口是 🇸🇬 Home-JP-SG-CF（新加坡）。
+#   宿主机 ping 223.5.5.5 正常、baidu 200，说明断的是 Talkatone 这一条链，不是全屋断网。
 #
-# 实测存在的子域（2026-12-01，223.5.5.5 解析）：
-#   talkatone.com        45.60.31.38
-#   api.talkatone.com    108.160.170.52
-#   cdn.talkatone.com    162.125.17.131
-#   client.talkatone.com 168.143.162.42
-#   www.talkatone.com    45.60.37.38
+# 本清单只负责「哪些目标走 📞 Talkatone 组」，出口节点由组内选择决定：
+#   优先 🇺🇸 Home-US-CF（实测 486ms 可用）→ 🇺🇸 Home-US → 🏠 家宽节点 → 🚀 节点选择
+#
+# 参考：https://gist.github.com/354770288/cec09308dc77df9ad8f4723cf5126710
+#      （社区规则把 talkatone.com 指 DIRECT，那是给落地 IP 本身在美国/香港的人用的；
+#        中国大陆宽带直连 CN IP 必然被风控，所以这里统一走美国住宅出口。）
 
+# ---- 主域与官方短域 ----
 DOMAIN-SUFFIX,talkatone.com
 DOMAIN-KEYWORD,talkatone
+DOMAIN-SUFFIX,tktn.at
+DOMAIN-SUFFIX,tktn.be
+
+# ---- 语音留言 / 贴图 ----
+DOMAIN-SUFFIX,vm.talkatone.com
+DOMAIN-SUFFIX,tenor.com
+
+# ---- 语音信令与媒体服务器网段（社区实测，必须同出口否则通话秒断）----
+IP-CIDR,205.164.56.0/24,no-resolve
+IP-CIDR,216.172.154.0/24,no-resolve
+IP-CIDR,50.117.27.0/24,no-resolve
+IP-CIDR,63.251.124.0/24,no-resolve
+IP-CIDR,69.46.75.0/24,no-resolve
