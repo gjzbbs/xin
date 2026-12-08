@@ -1,0 +1,19 @@
+# AppleFlow — Apple 智能 PCC / 相册「高质量消除」/ 隐私云计算中继
+# 源：rules/clash/Apple-PCC.yaml（Kianuni/AppleFlow，MIT）
+# 本组必须走支持 UDP 443 (QUIC) 的美区节点，否则 PCC OHTTP 握手中断 → 相册消除报 Code=32033
+# 严禁对上述域名开启 MitM；gspe1-ssl.ls.apple.com 自 iOS 27.2 起强证书固定
+# 一行一条，不含组名（组名由 ini 的 ruleset= 行追加）
+
+DOMAIN,gspe1-ssl.ls.apple.com
+DOMAIN-SUFFIX,issuer.apple.com
+DOMAIN-SUFFIX,ropes.apple.com
+DOMAIN,mask-api.icloud.com
+DOMAIN,mask.icloud.com
+DOMAIN,mask-h2.icloud.com
+DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com
+DOMAIN-SUFFIX,app.apple.com
+DOMAIN-SUFFIX,apple-relay.apple.com
+DOMAIN-SUFFIX,apple-relay.cloudflare.com
+DOMAIN-SUFFIX,apple-relay.fastly-edge.com
+DOMAIN-SUFFIX,apple-relay.akamaized.net
+DOMAIN-SUFFIX,cp4.cloudflare.com
