@@ -1,0 +1,28 @@
+# AppleFlow — Siri 强制直连 + 纯净 APNs 直连（源自 Kianuni/AppleFlow，MIT）
+# 源：rules/clash/Siri-Direct.yaml + rules/clash/Apple-APNs-Direct.yaml
+# 用途：保证中文普通话 Siri 不报「我碰到了一点问题」，来电筛选保留，APNs 推送不受拖累
+# 严禁把本组切到任何代理节点；严禁对 guzzoni / *.smoot.apple.com 开启 MitM 解密
+# 一行一条，不含组名（组名由 ini 的 ruleset= 行追加）
+
+# ---------- Siri / 语音网关（必须真直连，且 DNS 不得给 Fake-IP） ----------
+DOMAIN-SUFFIX,guzzoni.apple.com
+DOMAIN-SUFFIX,siri.apple.com
+DOMAIN,dejavu.apple.com
+DOMAIN,sequoia.apple.com
+DOMAIN-SUFFIX,smoot.apple.com
+
+# ---------- APNs 推送与设备身份 ----------
+DOMAIN,identity.apple.com
+DOMAIN-SUFFIX,push.apple.com
+DOMAIN-KEYWORD,apple.com.edgekey.net
+
+# ---------- Apple APNs 号段 ----------
+IP-CIDR,17.249.0.0/16
+IP-CIDR,17.252.0.0/16
+IP-CIDR,17.57.144.0/22
+IP-CIDR,17.188.128.0/18
+IP-CIDR,17.188.20.0/23
+IP-CIDR6,2403:300:a42::/48
+IP-CIDR6,2403:300:a51::/48
+IP-CIDR6,2620:149:a44::/48
+IP-CIDR6,2a01:b740:a42::/48
