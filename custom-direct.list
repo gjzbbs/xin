@@ -18,20 +18,25 @@
 # 原规则是 DOMAIN-KEYWORD,rewards,DIRECT；这里走「🎯 全球直连」（该组默认即 DIRECT）
 DOMAIN-KEYWORD,rewards
 
-# ---- Cloudflare：控制台/文档/前端库走直连 ----
-# 为什么不全放直连：challenges.cloudflare.com（Turnstile 人机验证）必须和
-# 被访问页面用同一个出口，否则部分站点会验证循环，所以它保持走代理，
-# 这里只挑「本身不参与页面验证」的入口。
-# cloudflare-dns.com / one.one.one.one（1.1.1.1 的 DoH/DoT）国内不通，也必须走代理，
-# 不在本清单里。
-DOMAIN,cloudflare.com
-DOMAIN,www.cloudflare.com
-DOMAIN,dash.cloudflare.com
-DOMAIN,api.cloudflare.com
-DOMAIN,developers.cloudflare.com
-DOMAIN,support.cloudflare.com
-DOMAIN-SUFFIX,cdnjs.cloudflare.com
+# ---- Cloudflare 全域：一律直连（2026-12-09 用户定调）----
+# 云端网页验证（Turnstile / 人机验证 /「验证您是真人」）会核对出口与发起页面是否同一出口。
+# 只要 Cloudflare 系走代理、而发起页面走直连，验证必然循环或无限转圈；
+# 反过来，dash/api 直连实测 1.0-1.5s（早先插件未加规则时走的 DIRECT 是 4-7s，那是家宽上行抖动，不是路由问题）。
+# 所以全放直连是唯一能同时满足「验证通过」和「页面不卡」的配置。
+# 注意：1.1.1.1 的 DoH/DoT 域名（cloudflare-dns.com / one.one.one.one）国内不通，仍走代理，别往这里加。
+DOMAIN-SUFFIX,cloudflare.com
+DOMAIN-SUFFIX,cloudflare.net
+DOMAIN-SUFFIX,cloudflareclient.com
+DOMAIN-SUFFIX,cloudflarestream.com
+DOMAIN-SUFFIX,cloudflarestorage.com
 DOMAIN-SUFFIX,cloudflareinsights.com
+DOMAIN-SUFFIX,cloudflareaccess.com
+DOMAIN-SUFFIX,cloudflare-gateway.com
+DOMAIN-SUFFIX,cloudflarewarp.com
+DOMAIN-SUFFIX,workers.dev
+DOMAIN-SUFFIX,pages.dev
+DOMAIN-SUFFIX,r2.dev
+DOMAIN-KEYWORD,cloudflare
 
 # ---- 示例，按需删改 ----
 DOMAIN-SUFFIX,example.com
