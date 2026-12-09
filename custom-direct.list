@@ -37,6 +37,7 @@ DOMAIN-SUFFIX,workers.dev
 DOMAIN-SUFFIX,pages.dev
 DOMAIN-SUFFIX,r2.dev
 DOMAIN-KEYWORD,cloudflare
+DOMAIN-SUFFIX,cloudflare.com.cn
 DOMAIN-SUFFIX,challenges.cloudflare.com
 DOMAIN-SUFFIX,trycloudflare.com
 
