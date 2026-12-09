@@ -1,0 +1,20 @@
+# X / Twitter 专用清单 —— 固定节点，防出口 IP 漂移触发登录验证
+# 组名由 ShellClash_Custom.ini 的 ruleset= 追加，此处不得写组名
+DOMAIN-SUFFIX,x.com
+DOMAIN-SUFFIX,twitter.com
+DOMAIN-SUFFIX,twimg.com
+DOMAIN-SUFFIX,twttr.com
+DOMAIN-SUFFIX,twttr.net
+DOMAIN-SUFFIX,t.co
+DOMAIN-SUFFIX,ads-twitter.com
+DOMAIN-SUFFIX,cms-twdigitalassets.com
+DOMAIN-SUFFIX,pscp.tv
+DOMAIN-SUFFIX,periscope.tv
+DOMAIN-SUFFIX,vine.co
+DOMAIN-SUFFIX,twitter.map.fastly.net
+# 精确主机：x.com 的裸后缀匹配会误伤 box.com/max.com，故核心域再补一条 DOMAIN 走同组不影响，此处仅列出高价值主机
+DOMAIN,api.x.com
+DOMAIN,upload.x.com
+DOMAIN,abs.twimg.com
+DOMAIN,pbs.twimg.com
+DOMAIN,video.twimg.com
