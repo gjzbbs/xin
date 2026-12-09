@@ -1,0 +1,5 @@
+# Cloudflare 面板/API 专用清单 —— 固定代理出口，防直连 CN 到 anycast 卡死
+# 组名由 ShellClash_Custom.ini 的 ruleset= 追加，此处不得写组名
+# 只收 dash / api 两个真正拖慢页面的域；cloudflare.com 与 challenges.cloudflare.com 保持原样（Turnstile 验证走直连更稳）
+DOMAIN-SUFFIX,dash.cloudflare.com
+DOMAIN-SUFFIX,api.cloudflare.com
