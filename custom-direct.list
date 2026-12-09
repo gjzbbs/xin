@@ -20,9 +20,9 @@ DOMAIN-KEYWORD,rewards
 
 # ---- Cloudflare 全域：一律直连（2026-12-09 用户定调）----
 # 云端网页验证（Turnstile / 人机验证 /「验证您是真人」）会核对出口与发起页面是否同一出口。
-# 只要 Cloudflare 系走代理、而发起页面走直连，验证必然循环或无限转圈；
-# 反过来，dash/api 直连实测 1.0-1.5s（早先插件未加规则时走的 DIRECT 是 4-7s，那是家宽上行抖动，不是路由问题）。
-# 所以全放直连是唯一能同时满足「验证通过」和「页面不卡」的配置。
+# Cloudflare 系只要有一部分走代理、一部分走直连，验证就必然循环或无限转圈。
+# 2026-12-09 定调：整个 cloudflare 家族统一直连，包括 challenges（Turnstile）——
+# 之前「challenges 必须和页面同出口所以留代理」只对全站走代理成立；现在页面本身直连，challenges 跟直连才同出口。
 # 注意：1.1.1.1 的 DoH/DoT 域名（cloudflare-dns.com / one.one.one.one）国内不通，仍走代理，别往这里加。
 DOMAIN-SUFFIX,cloudflare.com
 DOMAIN-SUFFIX,cloudflare.net
@@ -37,6 +37,8 @@ DOMAIN-SUFFIX,workers.dev
 DOMAIN-SUFFIX,pages.dev
 DOMAIN-SUFFIX,r2.dev
 DOMAIN-KEYWORD,cloudflare
+DOMAIN-SUFFIX,challenges.cloudflare.com
+DOMAIN-SUFFIX,trycloudflare.com
 
 # ---- 示例，按需删改 ----
 DOMAIN-SUFFIX,example.com
