@@ -13,7 +13,9 @@ DOMAIN,mask-h2.icloud.com
 DOMAIN,ss-cleanup-proxy-prod.us-east-1m.app.apple.com
 DOMAIN-SUFFIX,app.apple.com
 DOMAIN-SUFFIX,apple-relay.apple.com
+DOMAIN,apple-relay.cloudflare.com
 DOMAIN-SUFFIX,apple-relay.cloudflare.com
 DOMAIN-SUFFIX,apple-relay.fastly-edge.com
 DOMAIN-SUFFIX,apple-relay.akamaized.net
+DOMAIN,cp4.cloudflare.com
 DOMAIN-SUFFIX,cp4.cloudflare.com
