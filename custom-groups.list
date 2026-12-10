@@ -1,0 +1,105 @@
+; ==========================================================
+; 策略组清单（ShellCrash / mihomo·clash.meta）
+; 被 ShellClash_Custom.ini 用一行 ruleset= 远程拉回，格式即 subconverter 的 custom_proxy_group=
+;
+; 行序 = 面板里策略组的显示顺序（本文件第 1 行出现在最上面）。
+; 加组：把新的 custom_proxy_group= 行插到它该在的位置，提交，路由器「更新配置」即可。
+; 只有被 ruleset 引用的组会被生成；没被引用的组会被丢弃，这是正常现象。
+; 引用的组名必须是本文件里已定义过的，否则 subconverter 会丢弃整条规则且不报错。
+; ==========================================================
+
+; 【费流 / 普通 分类规则】2026-12-01 起生效
+;   费流节点 = 节点名里出现「高倍」或「2x/3x/…/10x」（2 倍及以上流量）
+;   普通节点 = 其余全部（含 0.x 倍率、普通 HK/JP/US 机房、Home-* 自建住宅）
+;   判定用负向断言 ^(?!.*(?:高倍|[2-9]x|1[0-9]x))，要放宽到 3 倍以上把 [2-9]x 改成 [3-9]x
+;   因此：♻️ 自动选择 / 各地区组 / 👍 高级节点 只装普通节点，
+;        费流节点只进 💸 费流节点（select，手动挑），不会被自动选中烧流量。
+;   🏠 家宽节点 与 🚀 手动切换 故意不参与分类：前者是指定住宅 IP 用途组，后者是「所有节点」全量入口。
+
+; 节点选择：总入口。
+custom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]🏠 家宽节点`[]📺 省流节点`[]👍 高级节点`[]💸 费流节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换`[]DIRECT
+
+; 手动切换：订阅里全部节点，.* 全拿，不做分类，用于临时钉某一个节点。
+custom_proxy_group=🚀 手动切换`select`.*
+
+; 自动选择：url-test，排除名字以 🏳 开头的节点（那是带旗子标记的倍率/特殊线，容易烧流量）。
+custom_proxy_group=♻️ 自动选择`url-test`^[^🏳].*`http://www.gstatic.com/generate_204`300,,50
+
+; 广告拦截 / 应用净化：默认 DIRECT，可手动点 REJECT。
+custom_proxy_group=🛑 广告拦截`select`[]DIRECT`[]REJECT
+custom_proxy_group=🍃 应用净化`select`[]DIRECT`[]REJECT
+
+; 外服游戏：全部节点，手动挑。
+custom_proxy_group=🎮 外服游戏`select`.*
+
+; 电报消息
+custom_proxy_group=📲 电报消息`select`[]🚀 节点选择`[]♻️ 自动选择`[]📺 省流节点`[]🇸🇬 新加坡节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换`[]DIRECT
+
+; 谷歌服务：默认落新加坡（2026-12-08 定，出口 66.90.116.199 实测 Google 认可），日本为备选。
+custom_proxy_group=🔍 谷歌服务`select`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🚀 节点选择`[]♻️ 自动选择`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🏠 家宽节点`[]🚀 手动切换`[]DIRECT
+
+; 流媒体
+custom_proxy_group=🎥 NETFLIX`select`[]🎥 流媒体解锁`[]👍 高级节点`[]🇸🇬 新加坡节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 节点选择
+custom_proxy_group=🎥 DisneyP`select`[]🎥 流媒体解锁`[]👍 高级节点`[]🇸🇬 新加坡节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 节点选择
+custom_proxy_group=🎥 YouTube`select`[]📺 省流节点`[]👍 高级节点`[]🇸🇬 新加坡节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 节点选择
+
+; 哔哩哔哩港澳台（国内优先直连）
+custom_proxy_group=📺 哔哩海外`select`[]🎯 全球直连`[]🇨🇳 台湾节点`[]🇭🇰 香港节点
+
+; 媒体
+custom_proxy_group=🌍 国外媒体`select`[]🚀 节点选择`[]♻️ 自动选择`[]📺 省流节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换`[]DIRECT
+custom_proxy_group=🌏 国内媒体`select`[]DIRECT`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换
+
+; 人工智能：默认落美国（OpenAI/Gemini 对地区敏感），不挂 DIRECT 防泄漏。
+custom_proxy_group=🤖 人工智能`select`[]🇺🇲 美国节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换
+
+; Meta 系
+custom_proxy_group=📘 Meta`select`[]🚀 节点选择`[]♻️ 自动选择`[]🏠 家宽节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇸🇬 新加坡节点`[]🚀 手动切换
+
+; AppleFlow（Kianuni/AppleFlow，MIT）
+;   🎙️ Siri直连：只能 DIRECT 且不挂别的组，切走中文 Siri 立刻报错。
+;   🍎 苹果智能：PCC 需支持 UDP443 QUIC 的美区节点；不放 🇭🇰（官方明确说香港不行）；默认不放 DIRECT（会泄漏 CN IP 被拒）。
+custom_proxy_group=🎙️ Siri直连`select`[]DIRECT
+custom_proxy_group=🍎 苹果智能`select`[]🇺🇲 美国节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]🚀 节点选择`[]DIRECT
+
+; 𝕏 推特固定出口（2026-12-09 起）：钉死几个固定节点，防出口 IP 漂移触发登录验证。
+custom_proxy_group=𝕏 推特固定`select`[]🇨🇳 TW 01 ISP家宽`[]🇨🇳 TW 02 ISP家宽`[]🇸🇬 SG 01`[]🇯🇵 JP 01`[]🏳️‍🌈 TW高倍家宽01 3x流量`[]🚀 手动切换
+
+; 微软 / 苹果服务：默认 DIRECT
+custom_proxy_group=Ⓜ️ 微软服务`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换
+custom_proxy_group=🍎 苹果服务`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换
+
+custom_proxy_group=📺 巴哈姆特`select`[]🇨🇳 台湾节点`[]🚀 节点选择`[]🚀 手动切换`[]DIRECT
+custom_proxy_group=🎶 网易音乐`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择`(网易|音乐|解锁|Music|NetEase)
+
+; 全球直连 / 漏网之鱼
+custom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择
+custom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]♻️ 自动选择`[]DIRECT`[]📺 省流节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换
+
+; 按节点名正则归组（不是从别的组里挑，而是从订阅节点里筛）
+custom_proxy_group=🎮 游戏节点`select`(游戏|Game|game|加速)
+custom_proxy_group=🎥 流媒体解锁`select`(NF|奈飞|解锁|Netflix|NETFLIX|Media)
+custom_proxy_group=📺 省流节点`url-test`(0\.[0-5]|低倍率|省流|大流量)`https://look.bigmelook.com`300,,50
+
+; 高级节点 = IEPL/专线等贵线路，本来就是高倍费流，故不做普通/费流分类；末尾挂 []🚀 手动切换 防组空。
+custom_proxy_group=👍 高级节点`url-test`.*(?:专线|专用|高级|直连|急速|IEPL|IPLC|AIA|CTM|CC|iepl|iplc|aia|ctm|cc|AC)`[]🚀 手动切换`http://www.gstatic.com/generate_204`300,,50
+
+; 地区组：^[^🏳] 排除旗子开头的倍率线
+custom_proxy_group=🇭🇰 香港节点`url-test`^[^🏳].*(?:港|HK|Hong Kong)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇯🇵 日本节点`url-test`^[^🏳].*(?:日本|川日|东京|大阪|泉日|埼玉|沪日|深日|[^-]日|JP|Japan)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇰🇷 韩国节点`url-test`^[^🏳].*(?:KR|Korea|KOR|首尔|韩|韓)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇺🇲 美国节点`url-test`^[^🏳].*(?:美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)`http://www.gstatic.com/generate_204`300,,150
+custom_proxy_group=🇨🇳 台湾节点`url-test`^[^🏳].*(?:台|新北|彰化|TW|Taiwan)`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=🇸🇬 新加坡节点`url-test`^[^🏳].*(?:新加坡|坡|狮城|SG|Singapore)`http://www.gstatic.com/generate_204`300,,50
+
+; 家宽/住宅：名字带 home（三种大小写）或 家宽/住宅。select 手动固定，不测速。
+; 注意：正则里不要写繁体「寬」(U+5BEC)，实测会让 subconverter 静默丢弃整个组。
+custom_proxy_group=🏠 家宽节点`select`(home|Home|HOME|家宽|住宅)
+
+; 费流节点：2 倍及以上（「高倍」或 2~19 倍率标记）。url-test 间隔 600s、容差 100ms，省探测流量。
+custom_proxy_group=💸 费流节点`url-test`(?:高倍|[2-9]x|1[0-9]x)`http://www.gstatic.com/generate_204`600,,100
+
+; Talkatone（美国 VoIP）：强绑定美国本土住宅 IP，机房 IP 必风控。
+; 默认落 🇺🇸 Home-US；末尾挂家宽/美国/节点选择 只是兜底，防组空导致整份校验失败。
+; 不要指到 🇺🇲 美国节点——那是机房 IP。
+custom_proxy_group=📞 Talkatone`select`(Home-US-CF)`(Home-US)`(US-Fixed)`(US-Balancer)`[]🏠 家宽节点`[]🇺🇲 美国节点`[]🚀 节点选择
