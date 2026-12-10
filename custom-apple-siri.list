@@ -14,7 +14,7 @@ DOMAIN-SUFFIX,smoot.apple.com
 # ---------- APNs 推送与设备身份 ----------
 DOMAIN,identity.apple.com
 DOMAIN-SUFFIX,push.apple.com
-DOMAIN-KEYWORD,apple.com.edgekey.net
+DOMAIN-SUFFIX,apple.com.edgekey.net
 
 # ---------- Apple APNs 号段 ----------
 IP-CIDR,17.249.0.0/16
