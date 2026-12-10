@@ -52,7 +52,6 @@ IP-CIDR,63.251.124.0/24,no-resolve
 IP-CIDR,69.46.75.0/24,no-resolve
 
 # ── E. 端口级：唯一能抓到 XMPP / TURN 的方式（无域名）──
-DST-PORT,5222
-DST-PORT,5223
-DST-PORT,3478
-DST-PORT,5349
+
+# 端口兜底（DST-PORT,5222/5223/3478/5349）已拆到 custom-talkatone-port.list，
+# 由 ini 放在规则表最后加载，避免全局劫持其他 App 的 XMPP / WebRTC。
