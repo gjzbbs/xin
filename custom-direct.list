@@ -3,27 +3,26 @@
 # 一行一条，格式：
 #   DOMAIN,www.example.com          精确域名
 #   DOMAIN-SUFFIX,example.com       该域名及其所有子域
-#   DOMAIN-KEYWORD,keyword          域名中含该关键字的全部走直连
 #   IP-CIDR,192.168.1.0/24          网段（会自动加 no-resolve）
 #
 # 命中本清单的域名走「🎯 全球直连」策略组，
 # 排在广告拦截之前，所以写在这里的域名既不会被广告规则拦掉，
 # 也不会被后面的流媒体/微软/苹果规则抢走。
 #
-# 典型用途：公司内网、家里 NAS、只有国内线路才通的服务。
+# 注意：不要用 DOMAIN-KEYWORD,cloudflare，
+#   它会连 cloudflare-dns.com（1.1.1.1 的 DoH）一起抓成直连，国内不通。
+#   那个域名走 custom-proxy.list。
 #
 # 改完保存（Commit），路由器执行一次「更新订阅」即生效。
 
 # ---- 从路由器 rules.yaml 迁移（2026-11-05 同步）----
-# 原规则是 DOMAIN-KEYWORD,rewards,DIRECT；这里走「🎯 全球直连」（该组默认即 DIRECT）
 DOMAIN-KEYWORD,rewards
 
 # ---- Cloudflare 全域：一律直连（2026-12-09 用户定调）----
-# 云端网页验证（Turnstile / 人机验证 /「验证您是真人」）会核对出口与发起页面是否同一出口。
-# Cloudflare 系只要有一部分走代理、一部分走直连，验证就必然循环或无限转圈。
-# 2026-12-09 定调：整个 cloudflare 家族统一直连，包括 challenges（Turnstile）——
-# 之前「challenges 必须和页面同出口所以留代理」只对全站走代理成立；现在页面本身直连，challenges 跟直连才同出口。
-# 注意：1.1.1.1 的 DoH/DoT 域名（cloudflare-dns.com / one.one.one.one）国内不通，仍走代理，别往这里加。
+# 云端网页验证（Turnstile / 人机验证）会核对出口与发起页面是否同一出口。
+# Cloudflare 系只要一部分走代理、一部分走直连，验证就必然循环或无限转圈。
+# 2026-12-09 定调：整个 cloudflare 家族统一直连，包括 challenges（Turnstile）。
+# 注意：cloudflare-dns.com / one.one.one.one 是 1.1.1.1 的 DoH/DoT，国内不通，走代理。
 DOMAIN-SUFFIX,cloudflare.com
 DOMAIN-SUFFIX,cloudflare.net
 DOMAIN-SUFFIX,cloudflareclient.com
@@ -36,10 +35,5 @@ DOMAIN-SUFFIX,cloudflarewarp.com
 DOMAIN-SUFFIX,workers.dev
 DOMAIN-SUFFIX,pages.dev
 DOMAIN-SUFFIX,r2.dev
-DOMAIN-KEYWORD,cloudflare
 DOMAIN-SUFFIX,cloudflare.com.cn
-DOMAIN-SUFFIX,challenges.cloudflare.com
 DOMAIN-SUFFIX,trycloudflare.com
-
-# ---- 示例，按需删改 ----
-DOMAIN-SUFFIX,example.com
