@@ -20,17 +20,17 @@
 custom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]🏠 家宽节点`[]📺 省流节点`[]👍 高级节点`[]💸 费流节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 新加坡节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换`[]DIRECT
 
 ; 手动切换：订阅里全部节点，.* 全拿，不做分类，用于临时钉某一个节点。
-custom_proxy_group=🚀 手动切换`select`.*
+custom_proxy_group=🚀 手动切换`select`^(?!.*(?:剩余流量|距离下次重置|套餐到期|客服邮箱))
 
 ; 自动选择：url-test，排除名字以 🏳 开头的节点（那是带旗子标记的倍率/特殊线，容易烧流量）。
-custom_proxy_group=♻️ 自动选择`url-test`^[^🏳].*`http://www.gstatic.com/generate_204`300,,50
+custom_proxy_group=♻️ 自动选择`url-test`^[^🏳].*`^(?!.*(?:剩余流量|距离下次重置|套餐到期|客服邮箱))`http://www.gstatic.com/generate_204`300,,50
 
 ; 广告拦截 / 应用净化：默认 DIRECT，可手动点 REJECT。
 custom_proxy_group=🛑 广告拦截`select`[]DIRECT`[]REJECT
 custom_proxy_group=🍃 应用净化`select`[]DIRECT`[]REJECT
 
 ; 外服游戏：全部节点，手动挑。
-custom_proxy_group=🎮 外服游戏`select`.*
+custom_proxy_group=🎮 外服游戏`select`^(?!.*(?:剩余流量|距离下次重置|套餐到期|客服邮箱))
 
 ; 电报消息
 custom_proxy_group=📲 电报消息`select`[]🚀 节点选择`[]♻️ 自动选择`[]📺 省流节点`[]🇸🇬 新加坡节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🇺🇲 美国节点`[]🚀 手动切换`[]DIRECT
@@ -79,7 +79,7 @@ custom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]♻️ 自动�
 ; 按节点名正则归组（不是从别的组里挑，而是从订阅节点里筛）
 custom_proxy_group=🎮 游戏节点`select`(游戏|Game|game|加速)
 custom_proxy_group=🎥 流媒体解锁`select`(NF|奈飞|解锁|Netflix|NETFLIX|Media)
-custom_proxy_group=📺 省流节点`url-test`(0\.[0-5]|低倍率|省流|大流量)`https://look.bigmelook.com`300,,50
+custom_proxy_group=📺 省流节点`url-test`(0\.0|0\.[1-5]|低倍率|省流|大流量)`https://look.bigmelook.com`300,,50
 
 ; 高级节点 = IEPL/专线等贵线路，本来就是高倍费流，故不做普通/费流分类；末尾挂 []🚀 手动切换 防组空。
 custom_proxy_group=👍 高级节点`url-test`.*(?:专线|专用|高级|直连|急速|IEPL|IPLC|AIA|CTM|CC|iepl|iplc|aia|ctm|cc|AC)`[]🚀 手动切换`http://www.gstatic.com/generate_204`300,,50
@@ -97,7 +97,7 @@ custom_proxy_group=🇸🇬 新加坡节点`url-test`^[^🏳].*(?:新加坡|坡|
 custom_proxy_group=🏠 家宽节点`select`(home|Home|HOME|家宽|住宅)
 
 ; 费流节点：2 倍及以上（「高倍」或 2~19 倍率标记）。url-test 间隔 600s、容差 100ms，省探测流量。
-custom_proxy_group=💸 费流节点`url-test`(?:高倍|[2-9]x|1[0-9]x)`http://www.gstatic.com/generate_204`600,,100
+custom_proxy_group=💸 费流节点`url-test`(?:(?i)高倍|[2-9]x|1[0-9]x)`http://www.gstatic.com/generate_204`600,,100
 
 ; Talkatone（美国 VoIP）：强绑定美国本土住宅 IP，机房 IP 必风控。
 ; 默认落 🇺🇸 Home-US；末尾挂家宽/美国/节点选择 只是兜底，防组空导致整份校验失败。
