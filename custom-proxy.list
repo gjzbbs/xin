@@ -23,3 +23,6 @@ DOMAIN-SUFFIX,cdnjs.cloudflare.com
 
 # ---- 示例，按需删改 ----
 # DOMAIN-SUFFIX,example.org
+
+# ---- PixAI（AI 绘图）----
+DOMAIN-SUFFIX,pixai.art
