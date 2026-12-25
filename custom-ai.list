@@ -177,6 +177,7 @@ DOMAIN,robinfrontend-pa.googleapis.com
 
 # ---------- Amazon Quick（AWS AI 助手，Agent2API 插件白名单 31 域）----------
 DOMAIN-SUFFIX,quick.aws.com
+DOMAIN-SUFFIX,signin.aws
 DOMAIN-SUFFIX,oidc.ap-northeast-1.amazonaws.com
 DOMAIN-SUFFIX,oidc.ap-northeast-2.amazonaws.com
 DOMAIN-SUFFIX,oidc.ap-southeast-1.amazonaws.com
